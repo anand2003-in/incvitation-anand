@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You're Invited 🧀</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #FFF9F0 0%, #FFF5E6 100%);
+            font-family: 'Fredoka', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .hint {
+            font-size: 15px;
+            color: #A0522D;
+            margin-bottom: 24px;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+
+        .hint.hidden {
+            opacity: 0;
+        }
+
+        .sandwich-wrapper {
+            position: relative;
+            width: 420px;
+            height: 580px;
+            cursor: pointer;
+        }
+
+        /* Bottom bread slice - stationary base */
+        .bottom-bread {
+            position: absolute;
+            bottom: 60px;
+            left: 0;
+            width: 100%;
+            z-index: 1;
+        }
+
+        /* Cheese layer with invitation content */
+        .cheese-layer {
+            position: absolute;
+            bottom: 130px;
+            left: 0;
+            width: 100%;
+            z-index: 2;
+        }
+
+        .cheese-slice {
+            position: relative;
+            width: 100%;
+        }
+
+        .invite-content {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 340px;
+            text-align: center;
+            color: #5D3A1A;
+            z-index: 5;
+        }
+
+        /* Top bread slice - slides completely right on hover */
+        .top-bread {
+            position: absolute;
+            top: 45px;
+            left: 0;
+            width: 100%;
+            z-index: 10;
+            transition: transform 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+
+        .sandwich-wrapper:hover .top-bread,
+        .sandwich-wrapper.opened .top-bread {
+            transform: translateX(440px);
+        }
+
+        /* Signature below sandwich */
+        .signature {
+            position: absolute;
+            bottom: 15px;
+            right: 30px;
+            font-family: 'Caveat', cursive;
+            font-size: 24px;
+            color: #A0522D;
+        }
+
+        /* Content styling */
+        .headline {
+            font-family: 'Caveat', cursive;
+            font-size: 36px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.1;
+            color: #4A2C0A;
+        }
+
+        .subheadline {
+            font-size: 14px;
+            opacity: 0.85;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .details {
+            background: rgba(255,255,255,0.55);
+            border-radius: 14px;
+            padding: 16px 24px;
+            margin-bottom: 16px;
+            border: 2px dashed rgba(139, 69, 19, 0.2);
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .detail-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .location-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .metro-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: rgba(93, 58, 26, 0.15);
+            border-radius: 50%;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .metro-link:hover {
+            background: rgba(93, 58, 26, 0.25);
+            transform: scale(1.1);
+        }
+
+        .menu-note {
+            font-family: 'Caveat', cursive;
+            font-size: 20px;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .rsvp-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            opacity: 0.75;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            position: relative;
+            min-height: 50px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-yes {
+            background: #5D3A1A;
+            color: #FFD966;
+            box-shadow: 0 4px 14px rgba(93, 58, 26, 0.3);
+        }
+
+        .btn-yes:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(93, 58, 26, 0.4);
+        }
+
+        .btn-no {
+            background: rgba(255,255,255,0.6);
+            color: #5D3A1A;
+            position: relative;
+            transition: all 0.15s ease-out;
+        }
+
+        /* Response screens */
+        .response-content {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 340px;
+            text-align: center;
+            color: #4A2C0A;
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .response-content.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .invite-content.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .response-emoji {
+            font-size: 64px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .response-content.active .response-emoji {
+            animation: popIn 0.5s ease 0.1s both;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-20deg); }
+            60% { transform: scale(1.2) rotate(5deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+
+        .response-text {
+            font-family: 'Caveat', cursive;
+            font-size: 34px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .response-subtext {
+            font-size: 16px;
+            opacity: 0.85;
+            margin-bottom: 20px;
+        }
+
+        .calendar-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: #5D3A1A;
+            color: #FFD966;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(93, 58, 26, 0.3);
+        }
+
+        .calendar-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(93, 58, 26, 0.4);
+        }
+
+        /* Shadow */
+        .shadow {
+            width: 380px;
+            height: 25px;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.1) 0%, transparent 70%);
+            margin-top: -40px;
+        }
+
+        @media (max-width: 480px) {
+            .sandwich-wrapper {
+                width: 350px;
+                height: 520px;
+            }
+            .sandwich-wrapper:hover .top-bread,
+            .sandwich-wrapper.opened .top-bread {
+                transform: translateX(370px);
+            }
+            .invite-content, .response-content {
+                width: 290px;
+            }
+            .headline {
+                font-size: 30px;
+            }
+            .detail-item {
+                font-size: 14px;
+            }
+            .btn {
+                padding: 12px 22px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <p class="hint" id="hint">👆 Hover over the sandwich</p>
+
+    <div class="sandwich-wrapper" id="sandwich">
+        
+        <!-- Bottom bread slice -->
+        <div class="bottom-bread">
+            <svg viewBox="0 0 420 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Bottom bread main shape -->
+                <path d="M25 12 
+                         L25 65 
+                         Q25 90, 50 90 
+                         L370 90 
+                         Q395 90, 395 65 
+                         L395 12
+                         Q330 18, 210 15 Q90 12, 25 12Z" 
+                      fill="#C6853A"/>
+                <!-- Top surface of bottom bread -->
+                <path d="M25 12 Q90 12, 210 15 Q330 18, 395 12 L395 6 Q330 0, 210 3 Q90 6, 25 6 Z" 
+                      fill="#D4943A"/>
+            </svg>
+        </div>
+
+        <!-- Cheese layer with invitation info -->
+        <div class="cheese-layer">
+            <svg class="cheese-slice" viewBox="0 0 420 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Main cheese slice -->
+                <path d="M20 12 
+                         L20 340 
+                         Q20 365, 45 365 
+                         L375 365 
+                         Q400 365, 400 340 
+                         L400 12
+                         Q330 18, 210 15 Q90 12, 20 12Z" 
+                      fill="#FFD54F"/>
+                <!-- Cheese texture/shading -->
+                <path d="M20 12 Q90 12, 210 15 Q330 18, 400 12 L400 6 Q330 0, 210 3 Q90 6, 20 6 Z" 
+                      fill="#FFE082"/>
+                <!-- Subtle cheese holes -->
+                <circle cx="50" cy="50" r="10" fill="#FFCA28" opacity="0.5"/>
+                <circle cx="370" cy="70" r="8" fill="#FFCA28" opacity="0.5"/>
+                <circle cx="60" cy="320" r="9" fill="#FFCA28" opacity="0.5"/>
+                <circle cx="360" cy="310" r="7" fill="#FFCA28" opacity="0.5"/>
+                <circle cx="45" cy="180" r="6" fill="#FFCA28" opacity="0.4"/>
+                <circle cx="375" cy="200" r="8" fill="#FFCA28" opacity="0.4"/>
+            </svg>
+
+            <!-- Invitation content on cheese -->
+            <div class="invite-content" id="inviteContent">
+                <h1 class="headline">You're Invited to a<br>Cheesy Afternoon!</h1>
+                <p class="subheadline">featuring Anand's legendary grilled cheese</p>
+
+                <div class="details">
+                    <div class="detail-item">
+                        <span>📅</span>
+                        <span>Friday, 14th February</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>🕐</span>
+                        <span>Lunch time</span>
+                    </div>
+                    <div class="detail-item location-row">
+                        <span>📍</span>
+                        <span>Shalimar Bagh</span>
+                        <a href="https://www.google.com/maps/dir//Shalimar+Bagh,+Delhi/@28.7184,77.1526,14z" 
+                           target="_blank" 
+                           class="metro-link"
+                           title="Get metro directions">
+                            🚇
+                        </a>
+                    </div>
+                </div>
+
+                <p class="menu-note">"Grilling is an art, and not everyone is an artist."</p>
+
+                <div class="rsvp-section">
+                    <p class="rsvp-label">What do you say?</p>
+                    <div class="btn-group">
+                        <button class="btn btn-yes" onclick="respond('yes')">
+                            I'm in! 🧀
+                        </button>
+                        <button class="btn btn-no" id="noBtn" onmouseenter="runAway()" onclick="runAway()">
+                            Can't make it
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yes Response -->
+            <div class="response-content" id="yesResponse">
+                <span class="response-emoji">🎉</span>
+                <p class="response-text">Yay! See you there!</p>
+                <p class="response-subtext">Get ready for some seriously<br>good grilled cheese ✨</p>
+                <a href="#" class="calendar-btn" id="calendarBtn" onclick="addToCalendar(event)">
+                    📅 Add to Calendar
+                </a>
+            </div>
+
+            <!-- No Response (will never be seen 😈) -->
+            <div class="response-content" id="noResponse">
+                <span class="response-emoji">🥺</span>
+                <p class="response-text">Aw, maybe next time?</p>
+                <p class="response-subtext">The grilled cheese will miss you...</p>
+            </div>
+        </div>
+
+        <!-- Top bread slice - slides completely right on hover -->
+        <div class="top-bread">
+            <svg viewBox="0 0 420 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Main bread slice shape -->
+                <path d="M25 360 
+                         L12 360
+                         Q0 360, 0 345
+                         L0 55
+                         Q0 12, 45 6
+                         L100 3
+                         Q210 -3, 320 3
+                         L375 6
+                         Q420 12, 420 55
+                         L420 345
+                         Q420 360, 408 360
+                         L395 360
+                         Q315 367, 210 364 Q105 361, 25 360Z" 
+                      fill="#F5D6A8"/>
+                
+                <!-- Crust - left side -->
+                <path d="M0 345 L0 55 Q0 12, 45 6" 
+                      stroke="#C6853A" stroke-width="14" stroke-linecap="round" fill="none"/>
+                
+                <!-- Crust - top -->
+                <path d="M45 6 L100 3 Q210 -3, 320 3 L375 6 Q420 12, 420 55" 
+                      stroke="#C6853A" stroke-width="14" stroke-linecap="round" fill="none"/>
+                
+                <!-- Crust - right side -->
+                <path d="M420 55 L420 345 Q420 360, 408 360" 
+                      stroke="#C6853A" stroke-width="14" stroke-linecap="round" fill="none"/>
+                
+                <!-- Crust - bottom -->
+                <path d="M25 360 Q105 361, 210 364 Q315 367, 395 360" 
+                      stroke="#C6853A" stroke-width="14" stroke-linecap="round" fill="none"/>
+                
+                <!-- Inner bread lighter area -->
+                <path d="M38 348 
+                         L28 348
+                         Q18 348, 18 335
+                         L18 68
+                         Q18 34, 55 28
+                         L102 24
+                         Q210 18, 318 24
+                         L365 28
+                         Q402 34, 402 68
+                         L402 335
+                         Q402 348, 392 348
+                         L382 348
+                         Q310 354, 210 351 Q110 348, 38 348Z" 
+                      fill="#FCDEB5"/>
+                
+                <!-- GRILLED MARKS - Golden brown accents -->
+                <g opacity="0.6">
+                    <!-- Diagonal grill stripes -->
+                    <path d="M50 75 Q130 100, 210 82 Q290 64, 370 88" stroke="#B8860B" stroke-width="10" stroke-linecap="round" fill="none"/>
+                    <path d="M45 145 Q125 170, 205 152 Q285 134, 365 158" stroke="#CD853F" stroke-width="12" stroke-linecap="round" fill="none"/>
+                    <path d="M50 220 Q130 245, 210 227 Q290 209, 370 233" stroke="#B8860B" stroke-width="9" stroke-linecap="round" fill="none"/>
+                    <path d="M45 290 Q125 315, 205 297 Q285 279, 365 303" stroke="#CD853F" stroke-width="11" stroke-linecap="round" fill="none"/>
+                </g>
+                
+                <!-- Extra golden-brown spots (grilled patches) -->
+                <g fill="#C4873A" opacity="0.5">
+                    <ellipse cx="90" cy="115" rx="22" ry="12" transform="rotate(-15 90 115)"/>
+                    <ellipse cx="260" cy="95" rx="26" ry="14" transform="rotate(10 260 95)"/>
+                    <ellipse cx="340" cy="180" rx="20" ry="11" transform="rotate(-8 340 180)"/>
+                    <ellipse cx="115" cy="250" rx="24" ry="13" transform="rotate(12 115 250)"/>
+                    <ellipse cx="300" cy="265" rx="22" ry="12" transform="rotate(-10 300 265)"/>
+                    <ellipse cx="180" cy="330" rx="18" ry="10" transform="rotate(5 180 330)"/>
+                    <ellipse cx="70" cy="320" rx="16" ry="9" transform="rotate(-12 70 320)"/>
+                </g>
+                
+                <!-- GREEN CHILLI BITS - Small scattered pieces -->
+                <g>
+                    <ellipse cx="110" cy="70" rx="5" ry="2.5" fill="#228B22" transform="rotate(25 110 70)"/>
+                    <ellipse cx="315" cy="120" rx="4.5" ry="2.2" fill="#2E8B2E" transform="rotate(-30 315 120)"/>
+                    <ellipse cx="70" cy="190" rx="5" ry="2.5" fill="#228B22" transform="rotate(45 70 190)"/>
+                    <ellipse cx="235" cy="170" rx="4" ry="2" fill="#32CD32" transform="rotate(-15 235 170)"/>
+                    <ellipse cx="360" cy="245" rx="4.5" ry="2.2" fill="#228B22" transform="rotate(60 360 245)"/>
+                    <ellipse cx="145" cy="305" rx="5" ry="2.5" fill="#2E8B2E" transform="rotate(-40 145 305)"/>
+                    <ellipse cx="275" cy="335" rx="4" ry="2" fill="#32CD32" transform="rotate(20 275 335)"/>
+                    <ellipse cx="380" cy="320" rx="4.5" ry="2.2" fill="#228B22" transform="rotate(-25 380 320)"/>
+                    <ellipse cx="55" cy="280" rx="4" ry="2" fill="#2E8B2E" transform="rotate(35 55 280)"/>
+                    <ellipse cx="195" cy="55" rx="4.5" ry="2.2" fill="#228B22" transform="rotate(-20 195 55)"/>
+                </g>
+                
+                <!-- GARLIC BITS - Small creamy white pieces -->
+                <g>
+                    <ellipse cx="170" cy="62" rx="6" ry="3.5" fill="#FFF8DC" transform="rotate(15 170 62)"/>
+                    <ellipse cx="170" cy="62" rx="6" ry="3.5" fill="#F5DEB3" opacity="0.5" transform="rotate(15 170 62)"/>
+                    <ellipse cx="255" cy="135" rx="5" ry="3" fill="#FFFACD" transform="rotate(-20 255 135)"/>
+                    <ellipse cx="65" cy="125" rx="5.5" ry="3.2" fill="#FFF8DC" transform="rotate(35 65 125)"/>
+                    <ellipse cx="355" cy="78" rx="5" ry="3" fill="#F5DEB3" transform="rotate(-10 355 78)"/>
+                    <ellipse cx="190" cy="230" rx="6" ry="3.5" fill="#FFFACD" transform="rotate(25 190 230)"/>
+                    <ellipse cx="98" cy="340" rx="5" ry="3" fill="#FFF8DC" transform="rotate(-30 98 340)"/>
+                    <ellipse cx="330" cy="295" rx="5.5" ry="3.2" fill="#F5DEB3" transform="rotate(40 330 295)"/>
+                    <ellipse cx="220" cy="72" rx="4.5" ry="2.5" fill="#FFFACD" transform="rotate(-5 220 72)"/>
+                    <ellipse cx="395" cy="200" rx="5" ry="3" fill="#FFF8DC" transform="rotate(50 395 200)"/>
+                    <ellipse cx="50" cy="55" rx="5" ry="3" fill="#F5DEB3" transform="rotate(10 50 55)"/>
+                    <ellipse cx="290" cy="50" rx="4.5" ry="2.5" fill="#FFFACD" transform="rotate(-15 290 50)"/>
+                </g>
+                
+                <!-- Original bread texture dots (reduced) -->
+                <g fill="#E8BA88" opacity="0.4">
+                    <circle cx="210" cy="105" r="6"/>
+                    <circle cx="80" cy="170" r="5"/>
+                    <circle cx="130" cy="240" r="5"/>
+                    <circle cx="290" cy="225" r="6"/>
+                    <circle cx="235" cy="295" r="5"/>
+                    <circle cx="350" cy="340" r="4"/>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Signature below sandwich -->
+        <p class="signature">– Anand</p>
+    </div>
+
+    <div class="shadow"></div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        let runAwayCount = 0;
+        
+        const escapeMessages = [
+            "Can't make it",
+            "Nope! 🏃",
+            "Too slow!",
+            "Nice try!",
+            "Haha!",
+            "Just say yes!",
+            "🧀❤️",
+            "Please? 🥺"
+        ];
+
+        function runAway() {
+            runAwayCount++;
+            
+            // Random position within reasonable bounds
+            const maxX = 80;
+            const maxY = 60;
+            
+            const randomX = (Math.random() - 0.5) * maxX * 2;
+            const randomY = (Math.random() - 0.5) * maxY * 2;
+            
+            // Apply transform
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            
+            // Change button text after a few attempts
+            if (runAwayCount < escapeMessages.length) {
+                noBtn.textContent = escapeMessages[runAwayCount];
+            }
+            
+            // After many attempts, make it really hard to catch
+            if (runAwayCount > 5) {
+                noBtn.style.transition = 'all 0.1s ease-out';
+            }
+            
+            // After lots of attempts, button gets smaller
+            if (runAwayCount > 8) {
+                noBtn.style.transform = `translate(${randomX}px, ${randomY}px) scale(0.8)`;
+            }
+            
+            if (runAwayCount > 12) {
+                noBtn.style.transform = `translate(${randomX}px, ${randomY}px) scale(0.6)`;
+            }
+        }
+
+        function respond(answer) {
+            const sandwich = document.getElementById('sandwich');
+            const hint = document.getElementById('hint');
+            const inviteContent = document.getElementById('inviteContent');
+            const yesResponse = document.getElementById('yesResponse');
+            const noResponse = document.getElementById('noResponse');
+
+            // Keep sandwich open
+            sandwich.classList.add('opened');
+            hint.classList.add('hidden');
+
+            // Hide invite, show response
+            inviteContent.classList.add('hidden');
+
+            if (answer === 'yes') {
+                yesResponse.classList.add('active');
+            } else {
+                noResponse.classList.add('active');
+            }
+        }
+
+        function addToCalendar(e) {
+            e.preventDefault();
+            
+            // Event details
+            const title = "Cheesy Afternoon with Anand 🧀";
+            const description = "Grilled cheese lunch! Grilling is an art, and not everyone is an artist.";
+            const location = "Shalimar Bagh, Delhi";
+            const startDate = "20260214T120000"; // Feb 14, 2026 at 12:00 PM
+            const endDate = "20260214T140000";   // Feb 14, 2026 at 2:00 PM
+            
+            // Google Calendar URL
+            const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${startDate}/${endDate}&details=${encodeURIComponent(description)}&location=${encodeURIComponent(location)}`;
+            
+            window.open(googleCalendarUrl, '_blank');
+        }
+
+        // Hide hint after first hover
+        const sandwich = document.getElementById('sandwich');
+        const hint = document.getElementById('hint');
+        sandwich.addEventListener('mouseenter', () => {
+            hint.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
